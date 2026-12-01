@@ -1,0 +1,3 @@
+interface:
+  display_name: "Inknote"
+  short_description: "Render local handwriting and math"

@@ -1,0 +1,358 @@
+{
+  "format": "inknote-models/1",
+  "pengpt": {
+    "revision": "3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5",
+    "release": "models-2026-11-16",
+    "licenses": "Apache-2.0 project/InkSight; public-domain NIST photo"
+  },
+  "hugging_face": {
+    "eruku": [
+      "blowing-up-groundhogs/eruku",
+      "13f4f7501f0f1d7270da08fded134c57d3635705",
+      "Apache-2.0"
+    ],
+    "emuru_vae": [
+      "blowing-up-groundhogs/emuru_vae",
+      "139f13a8ba9de13c318266c34bcaf71f9b877df4",
+      "MIT"
+    ],
+    "t5-large": [
+      "google-t5/t5-large",
+      "150ebc2c4b72291e770f58e6057481c8d2ed331a",
+      "Apache-2.0"
+    ],
+    "byt5-small": [
+      "google/byt5-small",
+      "68377bdc18a2ffec8a0533fef03b1c513a4dd49d",
+      "Apache-2.0"
+    ],
+    "trocr": [
+      "microsoft/trocr-base-handwritten",
+      "eaacaf452b06415df8f10bb6fad3a4c11e609406",
+      "MIT"
+    ],
+    "text-type-resnet18": [
+      "Zhnivo/text-type-classifier-resnet18",
+      "61c5520e3c3b9399b04428b3ce172821688714c6",
+      "MIT"
+    ],
+    "printmask-vlm": [
+      "Qwen/Qwen3-VL-2B-Instruct",
+      "89644892e4d85e24eaac8bacfd4f463576704203",
+      "Apache-2.0"
+    ]
+  },
+  "assets": [
+    {
+      "group": "pengpt",
+      "path": "pengpt/LICENSE",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "size": 11358
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/README.md",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/README.md",
+      "sha256": "6af659e17253d7b20b9ae185a066250486e8103471b2dd92c4210345f4942b01",
+      "size": 15157
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/pyproject.toml",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/pyproject.toml",
+      "sha256": "9bd69b0b6483e2882e5b90c9563b33b6c50ae254a42ee2ea5ab8b3ee832fd1b9",
+      "size": 747
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/inference/pen.py",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/inference/pen.py",
+      "sha256": "64a7c4f80f076d225339d7a1b7bb4ac44124d90759645c05b1d48a32112e65bf",
+      "size": 21029
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/inference/hand.py",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/inference/hand.py",
+      "sha256": "1f76a31029f32082697bb8e356ff5c3d044024aac1644e011e04db03c8181365",
+      "size": 13278
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/inference/tracing.py",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/inference/tracing.py",
+      "sha256": "44b68b314102bd261e699214c4fc419b498cf9716b339d11db3b8761085afef8",
+      "size": 31947
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/pengpt.py",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/pengpt.py",
+      "sha256": "5696cf98eac682fc54d3735e4954d1559286b23c263bf3111775318159afb636",
+      "size": 90808
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/polar.py",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/polar.py",
+      "sha256": "521e478450014676b3b564c6c45a763d4f85dae4b01238c123804a5e88fb8116",
+      "size": 2734
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/strokes.py",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/strokes.py",
+      "sha256": "d0f64d0179e1f6a2de8cbea618e25bac38cd7161bb98d8064583c5346f2eef8b",
+      "size": 14370
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/vectors.py",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/vectors.py",
+      "sha256": "457903fc1c7d58ecf7feacf81eb0bc354b5298b28af6b95ceadf70ab566f207b",
+      "size": 5804
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/utils.py",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/utils.py",
+      "sha256": "4d110187b5b55776387c1c97291549aad89b941ace3fd8019f4b3954996de0a8",
+      "size": 2968
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/static/sample_print.jpg",
+      "url": "https://raw.githubusercontent.com/greydanus/pengpt/3637f5c29989cd511bc3af90e3af1d2cbcdcb3e5/static/sample_print.jpg",
+      "sha256": "e5a54bfc6daeb4ed9d09d63c50e1c375ae92e2163616bea650bed026627c2e31",
+      "size": 195475
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/data/hand.npz",
+      "url": "https://github.com/greydanus/pengpt/releases/download/models-2026-11-16/hand.npz",
+      "sha256": "4470544dc428d1da41a7c5c6096652556b1dc6afc4c87d1ccd1ee62716153514",
+      "size": 5800624
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/data/inksight-weights.npz",
+      "url": "https://github.com/greydanus/pengpt/releases/download/models-2026-11-16/inksight-weights.npz",
+      "sha256": "0f64b70c5baec9a07560e7c8b5d8add6ded5dade032f0b896227f4099c22eabe",
+      "size": 667186584
+    },
+    {
+      "group": "pengpt",
+      "path": "pengpt/data/inksight-spm.model",
+      "url": "https://github.com/greydanus/pengpt/releases/download/models-2026-11-16/inksight-spm.model",
+      "sha256": "6ddd8c381ab9608a0dde7c517da11874b301011734d3b846b5ca5c28875e9884",
+      "size": 843145
+    },
+    {
+      "group": "eruku",
+      "path": "eruku/modeling_eruku.py",
+      "url": "https://huggingface.co/blowing-up-groundhogs/eruku/resolve/13f4f7501f0f1d7270da08fded134c57d3635705/modeling_eruku.py",
+      "sha256": "76e0e1903db849b3bc599431a21bcdd56728d8b1e1a22f72fbdae512da951793",
+      "size": 15576
+    },
+    {
+      "group": "eruku",
+      "path": "eruku/configuration_eruku.py",
+      "url": "https://huggingface.co/blowing-up-groundhogs/eruku/resolve/13f4f7501f0f1d7270da08fded134c57d3635705/configuration_eruku.py",
+      "sha256": "4a3c52d0cc5fba2f1ba3795317161e42bf1de02558ddd8ded6ff902f67176068",
+      "size": 1944
+    },
+    {
+      "group": "eruku",
+      "path": "eruku/config.json",
+      "url": "https://huggingface.co/blowing-up-groundhogs/eruku/resolve/13f4f7501f0f1d7270da08fded134c57d3635705/config.json",
+      "sha256": "d114524dd1a1db0b32edd7165bf48aea1f51f6b0da1b69de9ddccb0b86f6466e",
+      "size": 526
+    },
+    {
+      "group": "eruku",
+      "path": "eruku/pytorch_model.bin",
+      "url": "https://huggingface.co/blowing-up-groundhogs/eruku/resolve/13f4f7501f0f1d7270da08fded134c57d3635705/pytorch_model.bin",
+      "sha256": "8797234c03ff150a165aa219516548f0ba62296c3e717dd6cb2ee828b73b6d51",
+      "size": 2876890006,
+      "range": true
+    },
+    {
+      "group": "eruku",
+      "path": "emuru_vae/config.json",
+      "url": "https://huggingface.co/blowing-up-groundhogs/emuru_vae/resolve/139f13a8ba9de13c318266c34bcaf71f9b877df4/config.json",
+      "sha256": "ebd6be01f112565617ef153f00bdb0780d62dba4f400c80c82f22f14b88ca379",
+      "size": 546
+    },
+    {
+      "group": "eruku",
+      "path": "emuru_vae/diffusion_pytorch_model.safetensors",
+      "url": "https://huggingface.co/blowing-up-groundhogs/emuru_vae/resolve/139f13a8ba9de13c318266c34bcaf71f9b877df4/diffusion_pytorch_model.safetensors",
+      "sha256": "7ed9e7d295f222c2b1ec2fc7dc1b77f4171f45ca8db9eade82b88f2196561887",
+      "size": 55909924
+    },
+    {
+      "group": "eruku",
+      "path": "t5-large/config.json",
+      "url": "https://huggingface.co/google-t5/t5-large/resolve/150ebc2c4b72291e770f58e6057481c8d2ed331a/config.json",
+      "sha256": "3ae9083d31e82430ac5ffaf87af48e4a39758c8911d33837b0d01d423fc50eeb",
+      "size": 1209
+    },
+    {
+      "group": "eruku",
+      "path": "byt5-small/config.json",
+      "url": "https://huggingface.co/google/byt5-small/resolve/68377bdc18a2ffec8a0533fef03b1c513a4dd49d/config.json",
+      "sha256": "7845fb21b320f3fa05392ce151143502cf08729c8c89732da3293615885d3e83",
+      "size": 698
+    },
+    {
+      "group": "eruku",
+      "path": "byt5-small/tokenizer_config.json",
+      "url": "https://huggingface.co/google/byt5-small/resolve/68377bdc18a2ffec8a0533fef03b1c513a4dd49d/tokenizer_config.json",
+      "sha256": "3b791189b080dc37ab27ebd5cba352720ff150146217f93da1612ee8f41a846e",
+      "size": 2593
+    },
+    {
+      "group": "eruku",
+      "path": "byt5-small/special_tokens_map.json",
+      "url": "https://huggingface.co/google/byt5-small/resolve/68377bdc18a2ffec8a0533fef03b1c513a4dd49d/special_tokens_map.json",
+      "sha256": "bda1d200ddf8b187ed2f2ff89a69c540e1bfde26993b762d534c20d82bfc8ec8",
+      "size": 2503
+    },
+    {
+      "group": "trocr",
+      "path": "trocr/config.json",
+      "url": "https://huggingface.co/microsoft/trocr-base-handwritten/resolve/eaacaf452b06415df8f10bb6fad3a4c11e609406/config.json",
+      "sha256": "4c779f24e063c437c3dafd5b2e6c9f59f2fa2bd1dbb4ae6a30153bbbbf19e647",
+      "size": 4165
+    },
+    {
+      "group": "trocr",
+      "path": "trocr/generation_config.json",
+      "url": "https://huggingface.co/microsoft/trocr-base-handwritten/resolve/eaacaf452b06415df8f10bb6fad3a4c11e609406/generation_config.json",
+      "sha256": "41149cdcffec4d657f32dfcddd9b208037f01286c9e07945c724908c58ed0193",
+      "size": 190
+    },
+    {
+      "group": "trocr",
+      "path": "trocr/preprocessor_config.json",
+      "url": "https://huggingface.co/microsoft/trocr-base-handwritten/resolve/eaacaf452b06415df8f10bb6fad3a4c11e609406/preprocessor_config.json",
+      "sha256": "2fcc0da9466ee00be0403b26027373039e032820ebac409e207b32e52e52119d",
+      "size": 224
+    },
+    {
+      "group": "trocr",
+      "path": "trocr/tokenizer_config.json",
+      "url": "https://huggingface.co/microsoft/trocr-base-handwritten/resolve/eaacaf452b06415df8f10bb6fad3a4c11e609406/tokenizer_config.json",
+      "sha256": "5a1356884c6ae736a621841535264ba7c5bebd52f169258add2c48fcbb32d50a",
+      "size": 1118
+    },
+    {
+      "group": "trocr",
+      "path": "trocr/special_tokens_map.json",
+      "url": "https://huggingface.co/microsoft/trocr-base-handwritten/resolve/eaacaf452b06415df8f10bb6fad3a4c11e609406/special_tokens_map.json",
+      "sha256": "c611b1f7d416eb001ee4f293d903ea8c88e703463f1d403f1866a0352743fd00",
+      "size": 772
+    },
+    {
+      "group": "trocr",
+      "path": "trocr/vocab.json",
+      "url": "https://huggingface.co/microsoft/trocr-base-handwritten/resolve/eaacaf452b06415df8f10bb6fad3a4c11e609406/vocab.json",
+      "sha256": "06b4d46c8e752d410213d9548eb27a54db70fda0319b6271fb8d59dead5e1cab",
+      "size": 898822
+    },
+    {
+      "group": "trocr",
+      "path": "trocr/merges.txt",
+      "url": "https://huggingface.co/microsoft/trocr-base-handwritten/resolve/eaacaf452b06415df8f10bb6fad3a4c11e609406/merges.txt",
+      "sha256": "1ce1664773c50f3e0cc8842619a93edc4624525b728b188a9e0be33b7726adc5",
+      "size": 456318
+    },
+    {
+      "group": "trocr",
+      "path": "trocr/model.safetensors",
+      "url": "https://huggingface.co/microsoft/trocr-base-handwritten/resolve/eaacaf452b06415df8f10bb6fad3a4c11e609406/model.safetensors",
+      "sha256": "25a40cddc7e6120140a3d5b9e3dd3878a92ada7b4f312953ab22edc19c2a5acc",
+      "size": 1333384464,
+      "range": true
+    },
+    {
+      "group": "printmask",
+      "path": "text-type-resnet18/resnet18_text_classifier_final.pth",
+      "url": "https://huggingface.co/Zhnivo/text-type-classifier-resnet18/resolve/61c5520e3c3b9399b04428b3ce172821688714c6/resnet18_text_classifier_final.pth",
+      "sha256": "8e630733fc40e4a46956856e770222772bcde7f73724752708742eda96696834",
+      "size": 44792395
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/config.json",
+      "sha256": "bec4b3d446efa05807365c9e1cec03ac590836879d02f3a6da879971154bdd3b",
+      "size": 1505
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/generation_config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/generation_config.json",
+      "sha256": "1e241830b48b397cb0900101421df5450baddc7adf01e5fc86b5615865f3bae4",
+      "size": 269
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/preprocessor_config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/preprocessor_config.json",
+      "sha256": "27225450ac9c6529872ee1924fcb0962ff5634834f817040f444118116f4e516",
+      "size": 390
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/video_preprocessor_config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/video_preprocessor_config.json",
+      "sha256": "7768af27c1fafa9cc9011c1dc20067e03f8915e03b63504550e11d5066986d13",
+      "size": 385
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/tokenizer.json",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/tokenizer.json",
+      "sha256": "a5d85b6dcc535e6b93115a9ef287e6132fdbf30270da6218194ba742261173c7",
+      "size": 7032403
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/tokenizer_config.json",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/tokenizer_config.json",
+      "sha256": "c2da771801886ad9ae98181793ffd3dfb7f1af30f6f7c6a4e15d7dbba52e2399",
+      "size": 10868
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/vocab.json",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/vocab.json",
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910",
+      "size": 2776833
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/merges.txt",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/merges.txt",
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3",
+      "size": 1671839
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/chat_template.json",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/chat_template.json",
+      "sha256": "6f8a6a55027e3da5160105556cda5dd69f6423f1c32645f6730d32de7773d0c4",
+      "size": 5502
+    },
+    {
+      "group": "printmask-vlm",
+      "path": "printmask-vlm/model.safetensors",
+      "url": "https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct/resolve/89644892e4d85e24eaac8bacfd4f463576704203/model.safetensors",
+      "sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+      "size": 4255140312,
+      "range": true
+    }
+  ]
+}
