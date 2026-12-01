@@ -8,6 +8,7 @@ import cv2
 import numpy as np
 import pymupdf as pdf
 
+from .baseline import baseline_measurement, validate_landmarks
 from .common import read_json, sha256
 
 
@@ -42,6 +43,7 @@ def checked_regions(spec, digest, page_count):
         for key in ("group", "category"):
             if key in row and (not isinstance(row[key], str) or not row[key].strip()):
                 raise ValueError(f"{name}: {key} must be a nonempty string when present")
+        validate_landmarks(row)
         ids.add(name)
     return dpi, rows
 
@@ -67,7 +69,7 @@ def apparent_thickness(mask, mm_per_px):
     return distribution(2 * distance[ridge] * mm_per_px)
 
 
-def measure_region(pixels, region, threshold, mm_per_px):
+def measure_region(pixels, region, threshold, mm_per_px, ink_columns=None):
     x, y, right, bottom = region["bbox_px"]
     height, width = pixels.shape
     if right > width or bottom > height:
@@ -84,10 +86,46 @@ def measure_region(pixels, region, threshold, mm_per_px):
                 width_mm=round(ink_width * mm_per_px, 3),
                 height_mm=round(ink_height * mm_per_px, 3),
                 apparent_stroke_mm=apparent_thickness(mask, mm_per_px))
+    if "baseline_px" in region:
+        item["baseline"] = baseline_measurement(region["baseline_px"], region.get("stems_px"), mm_per_px)
+    if ink_columns is not None and region["kind"] == "line":
+        present = np.any(mask, axis=0)
+        tops = np.where(present, y + np.argmax(mask, axis=0), np.nan)
+        bottoms = np.where(present, bottom - np.argmax(mask[::-1], axis=0), np.nan)
+        ink_columns[region["id"]] = (x, tops, bottoms)
     return item
 
 
-def adjacent_spans(items, mm_per_px):
+def window_clearance(upper, lower, mm_per_px):
+    upper_x, _, upper_bottom = upper
+    lower_x, lower_top, _ = lower
+    start = max(upper_x, lower_x)
+    end = min(upper_x + len(upper_bottom), lower_x + len(lower_top))
+    width = max(1, round(10 / mm_per_px))
+    samples = []
+    for x in range(start, end, width):
+        limit = min(x + width, end)
+        top = lower_top[x-lower_x:limit-lower_x]
+        bottom = upper_bottom[x-upper_x:limit-upper_x]
+        if np.isfinite(top).any() and np.isfinite(bottom).any():
+            samples.append((np.nanmin(top) - np.nanmax(bottom)) * mm_per_px)
+    answer = dict(n=len(samples), window_mm=round(width * mm_per_px, 3), p10=None, median=None)
+    if samples:
+        lo, med = np.percentile(samples, (10, 50))
+        answer.update(p10=round(float(lo), 3), median=round(float(med), 3))
+    return answer
+
+
+def baseline_pitch(upper, lower, mm_per_px):
+    a, b = (np.asarray(points, dtype=float) * mm_per_px for points in (upper, lower))
+    start, end = max(a[0, 0], b[0, 0]), min(a[-1, 0], b[-1, 0])
+    if end <= start:
+        return None
+    x = np.linspace(start, end, max(2, int((end - start) / 2.) + 1))
+    return distribution(np.interp(x, b[:, 0], b[:, 1]) - np.interp(x, a[:, 0], a[:, 1]))
+
+
+def adjacent_spans(items, mm_per_px, ink_columns=None, baselines=None):
     groups = defaultdict(list)
     for item in items:
         if "group" in item:
@@ -102,6 +140,10 @@ def adjacent_spans(items, mm_per_px):
                 pair.update(center_pitch_mm=round((b[1] + b[3] - a[1] - a[3]) * mm_per_px / 2, 3),
                             vertical_clearance_mm=round((b[1] - a[3]) * mm_per_px, 3),
                             left_shift_mm=round((b[0] - a[0]) * mm_per_px, 3))
+                if ink_columns is not None:
+                    pair["window_clearance_mm"] = window_clearance(ink_columns[one["id"]], ink_columns[two["id"]], mm_per_px)
+                if baselines and one["id"] in baselines and two["id"] in baselines:
+                    pair["baseline_pitch_mm"] = baseline_pitch(baselines[one["id"]], baselines[two["id"]], mm_per_px)
             else:
                 pair["gap_mm"] = round((b[0] - a[2]) * mm_per_px, 3)
             pairs.append(pair)
@@ -113,6 +155,11 @@ def summarize(items, pairs):
     for item in items:
         if item["kind"] == "line" and item["apparent_stroke_mm"] is not None:
             values["apparent_line_stroke_mm"].append(item["apparent_stroke_mm"]["median"])
+        if "baseline" in item:
+            measured = item["baseline"]
+            values["line_baseline_angle_deg"].append(measured["angle_deg"])
+            if measured["undulation_mm"] is not None:
+                values["line_baseline_undulation_mm"].append(measured["undulation_mm"])
         if item["kind"] == "glyph":
             prefix = item.get("category", "glyph")
             values[f"{prefix}_width_mm"].append(item["width_mm"])
@@ -120,6 +167,12 @@ def summarize(items, pairs):
     for pair in pairs:
         key = "center_pitch_mm" if pair["kind"] == "line" else "gap_mm"
         values[f"{pair['kind']}_{key}"].append(pair[key])
+        if "window_clearance_mm" in pair:
+            values["line_left_shift_mm"].append(pair["left_shift_mm"])
+            if pair["window_clearance_mm"]["n"]:
+                values["line_window_clearance_mm"].append(pair["window_clearance_mm"]["median"])
+        if pair.get("baseline_pitch_mm"):
+            values["line_baseline_pitch_mm"].append(pair["baseline_pitch_mm"]["median"])
     return {key: distribution(samples) for key, samples in sorted(values.items())}
 
 
@@ -138,6 +191,8 @@ def measure(source, annotations, out, *, threshold=DEFAULT_THRESHOLD):
             raise ValueError("Use a readable, unencrypted PDF")
         dpi, regions = checked_regions(spec, source_digest, len(document))
         mm_per_px = 25.4 / dpi
+        baselines = {row["id"]: row["baseline_px"] for row in regions if "baseline_px" in row}
+        ink_columns = {} if baselines else None
         by_page = defaultdict(list)
         for row in regions:
             by_page[row["page"]].append(row)
@@ -146,10 +201,10 @@ def measure(source, annotations, out, *, threshold=DEFAULT_THRESHOLD):
             pix = page.get_pixmap(dpi=dpi, colorspace=pdf.csGRAY, alpha=False)
             pixels = np.frombuffer(pix.samples, dtype=np.uint8).reshape((pix.height, pix.width))
             page_info.append(dict(page=number, size_px=[pix.width, pix.height], size_pt=[page.rect.width, page.rect.height]))
-            results.extend(measure_region(pixels, row, threshold, mm_per_px) for row in rows)
+            results.extend(measure_region(pixels, row, threshold, mm_per_px, ink_columns) for row in rows)
     if sha256(source) != source_digest or sha256(annotations) != annotation_digest:
         raise ValueError("The PDF or region file changed during measurement")
-    pairs = adjacent_spans(results, mm_per_px)
+    pairs = adjacent_spans(results, mm_per_px, ink_columns, baselines)
     report = dict(format="inknote-geometry-report/1", source_sha256=source_digest,
                   annotation_sha256=annotation_digest, dpi=dpi, ink_threshold=threshold, mm_per_px=mm_per_px,
                   coordinate_system="top-left half-open pixels of the PDF raster", pages=page_info,

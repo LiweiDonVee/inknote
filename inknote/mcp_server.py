@@ -173,13 +173,15 @@ def make_server(tool):
     def inknote_worksheet(template: str, layout: str, profile: str, text_file: str, out: str,
                          seed: int = 27, dpi: int = 300, math_style: MathStyle = "typeset",
                          math_glyphs: str | None = None,
-                         ink_finish: Literal["clean", "scan", "scan-contrast"] = "clean") -> dict[str, Any]:
+                         ink_finish: Literal["clean", "scan", "scan-contrast"] = "clean",
+                         rhythm: Literal["default", "natural"] = "default",
+                         pdf_mode: Literal["overlay", "image-only"] = "overlay") -> dict[str, Any]:
         """Add separately generated PenGPT lines to mapped blanks of a local PDF. Preserve the template and label each output page."""
         opts = ["--math-glyphs", tool.read_path(math_glyphs)] if math_glyphs else []
         return tool.call("worksheet", ["--template", tool.read_path(template), "--layout", tool.read_path(layout),
                                        "--profile", tool.read_path(profile), "--text-file", tool.read_path(text_file),
                                        "--seed", seed, "--dpi", dpi, "--math-style", math_style,
-                                       "--ink-finish", ink_finish, *opts,
+                                       "--ink-finish", ink_finish, "--rhythm", rhythm, "--pdf-mode", pdf_mode, *opts,
                                        "--out", tool.output(out)], cache=True)
 
     @server.tool()

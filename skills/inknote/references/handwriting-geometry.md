@@ -35,6 +35,16 @@ Register each page using its edges or printed landmarks. Use physical coordinate
 
 Keep the distributions for continuation rows, subpart starts and formula groups visible in the local report. Summarize per row and per page so a long, densely annotated line has a comparable weight to other rows. Baseline deflection is sensitive to the anchor selection and window size. Use identical definitions for a reference and replay. Record the renderer's requested parameters, the measured reference and the measured output as distinct fields.
 
+### Run the reviewed landmarks through the CLI or MCP
+
+Add `baseline_px` to a `line` region in the existing `inknote-geometry/1` file. It is an array of absolute `[x, y]` pixel pairs inside the region, ordered by increasing x. An optional `stems_px` array holds `[[base_x, base_y], [top_x, top_y]]` pairs on that line. Use the same `group` for adjacent rows within an answer or column.
+
+~~~json
+{"id":"row-a","kind":"line","page":1,"group":"answer","bbox_px":[80,90,620,190],"baseline_px":[[110,156],[185,154],[260,151],[335,152],[410,153],[485,149]],"stems_px":[[[260,151],[266,121]]]}
+~~~
+
+Run `measure` or `inknote_measure` with the annotated file as usual. The result adds a `baseline` object to each anchored row, reporting signed tilt, supported windows, undulation and local tangent spread. With two anchors the fit reports a whole-line angle. With reviewed stems the report counts how many used a local baseline normal. Adjacent rows report `left_shift_mm`, `window_clearance_mm` on 10 mm bands, and `baseline_pitch_mm` when both sets of anchors cover shared x positions. The pitch samples are interpolated from the marked points. Box-only files continue to use the original geometry report.
+
 ### Check the measurements with synthetic anchors
 
 For a portable check, use anchors at `x = 0, 4, ..., 120` mm and `y = 32 - tan(1.2°)*x` mm. On a second line add `1.2*((x-60)/60)^2` mm to y. Round the marked points onto a 300 DPI grid, keep the same 30 mm windows, and evaluate centers every 2 mm. The straight row recovers about +1.21° with negligible residual spread. The curved row has the same fitted angle, about 0.54 mm P90–P10 residual spread over the supported centers, and local residual angles with opposite signs at the two ends. The full constructed curve spans 1.2 mm. The windowed percentile spread uses a smaller part of that curve.

@@ -151,6 +151,10 @@ def main():
     a.add_argument("--dpi", type=int, default=300)
     a.add_argument("--ink-finish", choices=INK_FINISHES, default="clean",
                    help="Choose a worksheet ink finish, including the dark high-contrast scan option")
+    a.add_argument("--rhythm", choices=["default", "natural"], default="default",
+                   help="Apply seeded baseline curves and staggered groups within the reviewed blanks")
+    a.add_argument("--pdf-mode", choices=["overlay", "image-only"], default="overlay",
+                   help="Embed each complete page as a single lossless image for image-only output")
     a = commands.add_parser("evaluate", help="Compute local OCR CER and create a blinded sheet")
     a.add_argument("--run", type=Path, action="append", required=True, help="One or more rendered run directories")
     a.add_argument("--out", type=Path, required=True)
@@ -206,10 +210,11 @@ def execute(a):
             raise ValueError("Print resolution must be 120 to 600 DPI")
         result = worksheet(a.template.resolve(), a.layout.resolve(), a.text_file.resolve(),
                            a.profile.resolve(), a.cache.resolve(), a.out.resolve(), seed=a.seed, dpi=a.dpi,
-                           math_style=a.math_style, math_glyphs=a.math_glyphs, ink_finish=a.ink_finish)
+                           math_style=a.math_style, math_glyphs=a.math_glyphs, ink_finish=a.ink_finish,
+                           rhythm=a.rhythm, pdf_mode=a.pdf_mode)
         print(f"{len(result['pages'])} original-size pages, {len(result['lines'])} placed rows, {result['elapsed_seconds']:.2f}s")
         return dict(backend=result["backend"], scope=result["scope"], dpi=result["dpi"],
-                    ink_finish=result["ink_finish"],
+                    ink_finish=result["ink_finish"], rhythm=result["rhythm"], pdf_mode=result["pdf_mode"],
                     math_style=result["math_style"], math_fallbacks=sum(bool(row.get("math_fallback")) for row in result["lines"]),
                     pages=len(result["pages"]), rows=len(result["lines"]), pdf=artifact(a.out, result["pdf"]),
                     png=[artifact(a.out, p) for p in result["png"]], svg=[artifact(a.out, p) for p in result["svg"]],

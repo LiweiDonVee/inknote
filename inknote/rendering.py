@@ -2,6 +2,7 @@ from dataclasses import dataclass
 import base64
 from io import BytesIO
 from pathlib import Path
+from random import Random
 import platform
 import re
 import subprocess
@@ -40,6 +41,7 @@ class Line:
     warning: str | None = None
     math_style: str | None = None
     math_fallback: tuple[str, ...] = ()
+    curved: tuple["Line", float] | None = None
 
 
 def number(value):
@@ -163,13 +165,15 @@ def math_line(expression, *, show_label=True, style="typeset", pen=None, seed=27
                 perf_counter() - t, kind="math", math_style=rendered_style, math_fallback=fallback)
 
 
-def ink_paths(pen, words, scale, gap, stroke_mm):
+def ink_paths(pen, words, scale, gap, stroke_mm, *, shift=None):
     x = 0.
     all_y = []
     pieces = []
     for word in words:
         units = word[:, :2] * scale
         units[:, 0] += x - units[:, 0].min()
+        if shift is not None:
+            units[:, 1] += shift(units[:, 0])
         all_y.extend(units[:, 1])
         for a, b in pen.strokes(word):
             xy = units[a:b]
@@ -185,6 +189,27 @@ def ink_paths(pen, words, scale, gap, stroke_mm):
     svg = (f'<g fill="none" stroke="#102238" stroke-width="{number(stroke_mm)}" '
            'stroke-linecap="round" stroke-linejoin="round">' + "".join(pieces) + "</g>")
     return x - gap + stroke_mm, top, bottom, svg
+
+
+def baseline_curve(width, ink_scale, seed):
+    """Create a smooth, seeded vertical drift in the existing ink coordinates."""
+    rng = Random(instance_seed(seed, "baseline-curve"))
+    width_mm = width * ink_scale
+    rate = 2 * np.pi * width_mm / rng.uniform(97., 162.)
+    phase, detail = rng.uniform(-np.pi, np.pi), rng.uniform(-np.pi, np.pi)
+
+    def wave(t):
+        return np.sin(rate * t + phase) + .31 * np.sin(1.71 * rate * t + detail)
+
+    first, last = wave(0.), wave(1.)
+
+    def residual(t):
+        return wave(t) - (first + t * (last - first))
+
+    height_mm = rng.uniform(.68, 1.42) * min(1., (width_mm / 82.) ** 1.4)
+    span = float(np.ptp(residual(np.linspace(0, 1., 65))))
+    gain = height_mm / (max(span, 1e-6) * ink_scale)
+    return lambda x: residual(np.clip(x / width, 0, 1)) * gain, height_mm
 
 
 class PenRenderer:
@@ -231,7 +256,7 @@ class PenRenderer:
             lines.append(Line(" ".join(x[0] for x in row), w, y0, y1, svg, elapsed * len(row) / len(pairs)))
         return lines
 
-    def independent_rows(self, text, seed, width):
+    def independent_rows(self, text, seed, width, *, curve_scale=None):
         """Choose word boundaries before sampling. Each emitted row gets its own seed."""
         remaining = text.split()
         index = 0
@@ -254,7 +279,13 @@ class PenRenderer:
                 if end == 1:
                     raise ValueError(f"Word {phrase!r} exceeds the available row width")
                 end = max(1, min(end - 1, int(end * width / (w + self.stroke))))
-            yield row_seed, Line(phrase, w, y0, y1, svg, elapsed)
+            line = Line(phrase, w, y0, y1, svg, elapsed)
+            if curve_scale is not None:
+                shift, height_mm = baseline_curve(w, curve_scale, row_seed)
+                w, y0, y1, svg = ink_paths(self.pen, [points for _, points in pairs], self.scale, self.gap,
+                                          self.stroke, shift=shift)
+                line.curved = Line(phrase, w, y0, y1, svg, elapsed), height_mm
+            yield row_seed, line
             remaining = remaining[end:]
             index += 1
 

@@ -34,6 +34,13 @@ class WorksheetTests(unittest.TestCase):
         self.assertEqual(len({seed for seed, _ in rows}), len(rows))
         self.assertEqual(sampled, [(line.source, seed) for seed, line in rows])
 
+        sampled.clear()
+        curved = list(engine.independent_rows(text, 27, 11, curve_scale=.87))
+        self.assertEqual([row_seed for row_seed, _ in curved], [row_seed for row_seed, _ in rows])
+        self.assertEqual(sampled, [(line.source, seed) for seed, line in rows])
+        self.assertTrue(all(line.curved[0].width == line.width for _, line in curved))
+        self.assertTrue(any(line.curved[0].svg != line.svg for _, line in curved))
+
     def test_contains_rotated_descenders_and_detects_print(self):
         rotated = rotated_bounds((0, -9, 280, 3), 1, 1)
         self.assertAlmostEqual(rotated.y1, 7.886, places=2)
@@ -94,6 +101,27 @@ class WorksheetTests(unittest.TestCase):
                 old = np.frombuffer(before[0].get_pixmap(clip=clip).samples, dtype=np.uint8).astype(int)
                 new = np.frombuffer(after[0].get_pixmap(clip=clip).samples, dtype=np.uint8).astype(int)
                 self.assertLessEqual(np.abs(old - new).max(), 1)
+
+    def test_image_only_uses_the_exact_png_and_displayed_page_extent(self):
+        with TemporaryDirectory() as folder, pdf.open() as doc:
+            target = Path(folder)
+            page = doc.new_page(width=252.42, height=283.77)
+            page.insert_text((24, 38), "Synthetic public prompt")
+            page.set_rotation(90)
+            view = page.rect
+            save_worksheet(doc, {1: []}, {1: ((24, 135), pdf.Rect(20, 120, 250, 144))},
+                           target, 180, pdf_mode="image-only")
+            self.assertIn("GENERATED PRACTICE", doc[0].get_text())
+            with pdf.open(target / "worksheet.pdf") as export:
+                page = export[0]
+                images = page.get_images(full=True)
+                self.assertEqual(page.rect, view)
+                self.assertEqual(len(images), 1)
+                self.assertFalse(page.get_text() or page.get_fonts() or page.get_drawings() or page.get_links())
+                self.assertEqual(len(page.get_image_info()), 1)
+                self.assertEqual(page.read_contents().split().count(b"Do"), 1)
+                self.assertEqual(pdf.Pixmap(export, images[0][0]).samples,
+                                 pdf.Pixmap(target / "page-001.png").samples)
 
     def test_rotated_crop_keeps_print_and_view_coordinates(self):
         with TemporaryDirectory() as folder, pdf.open() as doc:

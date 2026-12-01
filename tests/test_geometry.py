@@ -1,4 +1,5 @@
 import json
+from math import radians, tan
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -6,6 +7,7 @@ import unittest
 import numpy as np
 import pymupdf as pdf
 
+from inknote.baseline import baseline_measurement, validate_landmarks
 from inknote.common import sha256, write_json
 from inknote.geometry import adjacent_spans, apparent_thickness, measure
 
@@ -36,9 +38,33 @@ class GeometryTests(unittest.TestCase):
             self.assertEqual(result, json.loads((root / "report.json").read_text(encoding="utf-8")))
             with self.assertRaisesRegex(ValueError, "new measurement"):
                 measure(source, spec, root / "report.json")
+            rows[0]["baseline_px"] = [[45, 55], [151, 55]]
+            rows[1]["baseline_px"] = [[45, 138], [151, 138]]
+            write_json(spec, dict(format="inknote-geometry/1", source_sha256=digest, dpi=300, regions=rows))
+            anchored = measure(source, spec, root / "anchored.json")
+            pair = next(pair for pair in anchored["pairs"] if pair["kind"] == "line")
+            self.assertAlmostEqual(pair["baseline_pitch_mm"]["median"], 83 * 25.4 / 300, delta=.001)
+            self.assertGreater(pair["window_clearance_mm"]["n"], 0)
+            self.assertEqual(pair["left_shift_mm"], 0)
             write_json(spec, dict(format="inknote-geometry/1", source_sha256="0" * 64, dpi=300, regions=rows))
             with self.assertRaisesRegex(ValueError, "different PDF"):
                 measure(source, spec, root / "invalid.json")
+
+    def test_anchor_trend_curvature_and_stem_slant(self):
+        points = [[x, 32 - tan(radians(1.2)) * x + 1.2 * ((x - 60) / 60) ** 2]
+                  for x in range(0, 121, 4)]
+        analysis = baseline_measurement(points, None, 1.)
+        self.assertAlmostEqual(analysis["angle_deg"], 1.2, delta=.02)
+        self.assertAlmostEqual(analysis["undulation_mm"], .552, delta=.02)
+        self.assertLess(analysis["tangent_delta_deg"]["p10"], -1)
+        self.assertGreater(analysis["tangent_delta_deg"]["p90"], 1)
+        flat = baseline_measurement([[5., 20.], [125., 20.]], [[[65., 20.], [66., 15.]]], 1.)
+        self.assertIsNone(flat["undulation_mm"])
+        self.assertAlmostEqual(flat["stem_slant"]["median_deg"], 11.31, delta=.02)
+        self.assertEqual(flat["stem_slant"]["local_normal_count"], 0)
+        with self.assertRaisesRegex(ValueError, "increasing x"):
+            validate_landmarks(dict(id="wrong", kind="line", bbox_px=[0, 0, 200, 100],
+                                    baseline_px=[[37, 24], [37, 23]]))
 
     def test_full_ink_crop_has_finite_thickness(self):
         result = apparent_thickness(np.ones((5, 9), dtype=np.uint8), 25.4 / 300)

@@ -53,9 +53,17 @@ When a whole-page comparison looks too regular, start with the reviewed SVG rows
 - **Across rows.** Group linked reasoning steps. Use tighter gaps for wrapped sentences and related equations, and longer pauses before a subpart or change of approach. Shift the starting x of some groups and indent selected continuations. Let equations from the same calculation share a loose alignment. For a first labeled preview, example settings are 0.7 to 1.4 mm peak-to-peak deflection on long English rows, roughly 1 to 2 mm of clearance within a group, and 4 to 7 mm before a subpart where space permits. These are trial layout settings.
 - **Fit and verify.** Use the full transformed ink bounds when budgeting vertical room and checking answer areas, prompt ink, neighboring rows and labels. Shorten the extra pauses and reduce the horizontal shift or baseline variation where space is tight. Record the applied values and fit adjustments. Compare the whole page for the rhythm of groups and zoom into long lines, tight rows, subscripts and fraction rules. Recheck the same angle and spacing measures on the exported raster.
 
+Select `--rhythm natural` in the worksheet command or `rhythm="natural"` in MCP. The renderer samples each row once, applies a seeded curve to English stroke coordinates, and fits the complete block before using the new layout. If the blank is tight it reduces variation or uses the original placement. Check each row's `rhythm` entry in `run.json` for the applied choice.
+
 ## Export a PDF made of page images
 
-When the request calls for an image-only PDF, render each composed page at the chosen print resolution with the original figures and the visible generated-practice label. Embed each raster losslessly as the single full-page image in a fresh PDF of the original displayed dimensions. Reopen it and verify the page count, image dimensions, placement, and content stream. Each stream should draw its image once and cover the entire page. Check text, font, form, annotation, and drawing counts, and compare the decoded image pixels against the rasters used for export.
+Use `--pdf-mode image-only` or MCP `pdf_mode="image-only"` to place one full-page RGB raster in each PDF page. The same raster is exported as `page-*.png`.
+
+~~~powershell
+& $ink --json worksheet --template 'sheet.pdf' --layout 'layout.json' --text-file 'answers.txt' --profile 'local-profile/profile.json' --math-style matched --ink-finish scan-contrast --rhythm natural --pdf-mode image-only --seed 27 --out 'rhythm-worksheet'
+~~~
+
+Export reopens the PDF, checks the single-image page structure and compares the embedded pixels to the page PNGs. Review the PNG at the print scale to see the original figures, handwriting and generated-practice label.
 
 ## Check the rendered copy
 
