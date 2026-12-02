@@ -1,5 +1,17 @@
 # Public validation
 
+## 1.5.0rc2 diagnostic check
+
+The synthetic fixture uses the same word shapes on both sides and narrows the generated gaps by 52 pixels in total. At 300 DPI, the expected gap difference is about -4.4 mm with a word-width difference near zero. The report selects `review_word_spacing`. [Diagnostic workflow](skills/inknote/references/diagnose.md)
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' -I -B '.\examples\make_diagnosis_demo.py' --out 'runs/diagnosis-demo'
+& '.\inknote.cmd' --json diagnose --run 'runs/diagnosis-demo/run' --profile 'runs/diagnosis-demo/profile.json' --reference 'runs/diagnosis-demo/reference.pdf' --review 'runs/diagnosis-demo/review.json' --out 'runs/diagnosis-result'
+~~~
+
+## 1.5.0rc1 Windows baseline
+
+
 Inknote 1.5.0rc1 was tested on Windows 10 x64 with CPython 3.10.11 and a GeForce RTX 5080. Source installation used the Windows lock files and a verified local model cache. A separate empty-cache run fetched and verified the three light PenGPT assets.
 
 - 34 unit tests passed. They cover read-only inputs, Unicode paths, PDF blanks and labels, formulas, reviewed geometry and local agent receipts.

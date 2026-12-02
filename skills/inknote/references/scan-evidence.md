@@ -29,6 +29,8 @@ For worksheet tuning, replay the same inputs and seed in fresh directories. Comp
 
 ## Compare a real withheld page
 
+For a same-text word and gap breakdown, use the [writer diagnosis workflow](diagnose.md).
+
 1. Choose a page from an entire assignment held out of fitting. Check the source hash against the fitted words. Inspect the page locally and manually transcribe the confirmed visible writing. Where there is a crossed-out line or an ambiguous mark, record the omission. Keep the scan, transcript, comparison images and profile private.
 2. Render the original at the comparison DPI. Record the effective resolution of any embedded raster from its pixel dimensions and page size. Preserve the page size and aspect ratio. Create a separate PDF template with the same dimensions and only the confirmed printed prompts. Review any removed identity regions visually.
 3. Use `worksheet` for whole English and math rows. For rows containing both, the installed kit includes `examples/replay_scan_rows.py`. Give each row a stable ID, a blank box in top-left PDF points and a list of text or MathText parts. The script reuses the fitted PenGPT renderer, matched math and the scan output stage.

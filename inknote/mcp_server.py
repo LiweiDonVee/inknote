@@ -136,6 +136,17 @@ def make_server(tool):
                                      "--threshold", threshold, "--out", tool.output(out, directory=False)])
 
     @server.tool()
+    def inknote_diagnose(run: str, out: str, profile: str | None = None, reference: str | None = None,
+                         review: str | None = None, threshold: int = 140) -> dict[str, Any]:
+        """Check a local run's profile and fitted words, and compare reviewed same-text crops when supplied."""
+        options = []
+        for key, value in (("--profile", profile), ("--reference", reference), ("--review", review)):
+            if value is not None:
+                options.extend((key, tool.read_path(value)))
+        return tool.call("diagnose", ["--run", tool.read_path(run), "--out", tool.write_path(out),
+                                      "--threshold", threshold, *options])
+
+    @server.tool()
     def inknote_holdout(dataset: str, out: str, review: str | None = None) -> dict[str, Any]:
         """Prepare the original held-out comparison sheet from the audit, when candidates are available."""
         options = ["--review", tool.read_path(review)] if review else []

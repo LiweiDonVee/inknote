@@ -111,6 +111,13 @@ def main():
     a.add_argument("--regions", type=Path, required=True, help="Reviewed pixel rectangles in a geometry JSON file")
     a.add_argument("--out", type=Path, required=True)
     a.add_argument("--threshold", type=int, default=140)
+    a = commands.add_parser("diagnose", help="Verify a handwriting run and compare reviewed same-text lines")
+    a.add_argument("--run", type=Path, required=True, help="Local render or worksheet directory")
+    a.add_argument("--profile", type=Path, help="The profile JSON used by this run")
+    a.add_argument("--reference", type=Path, help="Original genuine PDF reserved from fitting")
+    a.add_argument("--review", type=Path, help="Confirmed visible text and paired word boxes")
+    a.add_argument("--out", type=Path, required=True)
+    a.add_argument("--threshold", type=int, default=140)
     a = commands.add_parser("shortlist", help="Prepare a local, small manual review sheet and CSV")
     a.add_argument("--dataset", type=Path, required=True)
     a.add_argument("--out", type=Path, required=True)
@@ -203,6 +210,19 @@ def execute(a):
         print(f"{len(result['regions'])} reviewed regions and {len(result['pairs'])} adjacent pairs at {result['dpi']} DPI")
         return dict(measurements=artifact(a.out), dpi=result["dpi"], regions=len(result["regions"]),
                     pairs=len(result["pairs"]), summary=result["summary"])
+    if a.command == "diagnose":
+        from .diagnostics import diagnose
+
+        result = diagnose(a.run, a.out, profile=a.profile, reference=a.reference, review=a.review,
+                          threshold=a.threshold)
+        comparison, evidence = result["comparison"], result["evidence"]
+        print(f"Profile {evidence['profile_status']}. Comparison {comparison['status']}.")
+        return dict(report=artifact(a.out, "report.json"), backend=result["run"]["backend"],
+                    scope=result["run"]["scope"], profile_status=evidence["profile_status"],
+                    fit_status=evidence["fit"]["status"], accepted_words=evidence["fit"].get("accepted_word_count"),
+                    holdout=evidence["holdout"], comparison_status=comparison["status"],
+                    reason=comparison.get("reason"),
+                    comparisons=[artifact(a.out, pair["comparison"]) for pair in comparison.get("pairs", [])])
     if a.command == "worksheet":
         from .worksheet import worksheet
 
