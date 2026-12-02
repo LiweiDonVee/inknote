@@ -33,7 +33,18 @@ For a connected MCP host call `inknote_worksheet` with the same local inputs and
 
 Matched math uses the same pen width as the English in each block. It varies individual paths inside their parser bounds and tilts a placed formula by up to 0.47 degrees, with smaller offsets when space is tight. Rule endpoints follow the parser, so the radicand stays under its bar. Enable the optional `--math-glyphs` file when reviewed model-generated character shapes exist for the profile. Each file uses `format="inknote-math-glyphs/1"` and the matching `profile_sha256`. Under `glyphs`, each alphanumeric key holds a list of visually approved variants, each a list of strokes made of top-left normalized `[x,y]` points in 0..1. Use single-character model samples and keep the profile and this file local. In a contact sheet, check `t` versus plus, capital `I` versus `1`, and partial loops or stray strokes at script size. Retain the built-in shapes for ambiguous samples.
 
-Inspect symbols as well as letters. Repeated equals signs, plus signs and absolute-value bars use slightly different paths. Fraction rules and radical roofs have a shallow curve within the available space. A radical's hook and roof use one connected stroke. Check that both bars in an equals sign remain distinct, that negative indices remain recognizable, and that a curved bar leaves space beside small scripts and numerator and denominator glyphs.
+### Check handwritten formulas
+
+In 1.5.0rc3, matched math varies the width and finish of long fraction and radical strokes. It also varies small numerals inside their assigned boxes. The formula retains its layout and symbol ranges. Short horizontal strokes use the existing shape. A long radical joins the hook and roof at full stroke width.
+
+Include a test expression with a long fraction, a negative exponent, a subscript, and a radical. For example, render this line with the same profile and seed in each comparison.
+
+~~~text
+$$g_1(x)=\frac{x^{-2}+3x^4+1}{2},\qquad h(x)=\sqrt{1+(g_1'(x))^2}$$
+~~~
+
+Open the page PNG or PDF at print size, then zoom into the negative sign, small digits, fraction gaps, and the root joint and endpoint. Compare the meaning against the source expression and inspect each `math_style` and `math_fallback` entry in `run.json`. When comparing two runs, hold the source, profile, placement, seed and DPI fixed. Record the renderer version and keep the generated-practice label. Use actual acquisition details for physical scans.
+
 
 ## Apply a subtle scan finish
 

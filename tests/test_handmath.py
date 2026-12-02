@@ -1,11 +1,19 @@
+from io import BytesIO
 import json
 from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
+from xml.etree.ElementTree import fromstring
 
+import cv2
 from matplotlib.transforms import Bbox
+import numpy as np
+from PIL import Image
+import resvg_py
 
+from inknote import matchmath
 from inknote.common import sha256
 from inknote.matchmath import draw_formula, draw_rule, load_glyphs
 from inknote.rendering import math_line
@@ -95,6 +103,53 @@ class HandMathTests(unittest.TestCase):
         self.assertEqual(len(strokes), 1)
         self.assertEqual(strokes[0].count("M"), 1)
         self.assertIn(" L", strokes[0])
+
+
+    def test_tapered_math_keeps_neighbor_paths_and_formula_transform(self):
+        def legacy_rule(box, peers, root, stroke_mm, jitter, extent):
+            return draw_rule(box, peers, root, stroke_mm, jitter)[0]
+
+        expression = r"g_1(x)=\frac{x^{-2}+3x^4+1}{2},\quad \sqrt{1+(g_1'(x))^2}"
+        refined = math_line(expression, show_label=False, style="matched", seed=27)
+        with patch.object(matchmath, "small_numeral_box", side_effect=lambda char, size, box, rng: box), \
+             patch.object(matchmath, "tapered_rule", side_effect=legacy_rule):
+            original = math_line(expression, show_label=False, style="matched", seed=27)
+        original_group = fromstring(original.svg)
+        refined_group = fromstring(refined.svg)
+        self.assertEqual(refined.source, expression)
+        self.assertEqual(refined.math_style, "matched")
+        self.assertFalse(refined.math_fallback)
+        self.assertEqual(original_group.attrib, refined_group.attrib)
+        self.assertEqual(original_group[0].attrib, refined_group[0].attrib)
+        self.assertNotEqual(original.svg, refined.svg)
+
+        glyph = Bbox.from_bounds(3, 4, 3, 4)
+        rng = Random(20)
+        state = rng.getstate()
+        small = matchmath.small_numeral_box("1", 9.8, glyph, rng)
+        self.assertLess(small.height, glyph.height)
+        self.assertGreaterEqual(small.y0, glyph.y0)
+        self.assertLessEqual(small.y1, glyph.y1)
+        self.assertIs(matchmath.small_numeral_box("−", 9.8, glyph, rng), glyph)
+        self.assertEqual(rng.getstate(), state)
+
+    def test_tapered_radical_stays_connected_in_the_raster(self):
+        root = Bbox.from_extents(0, -2, 4.33, 7)
+        roof = Bbox.from_extents(4, 6.22, 41, 7.06)
+        strokes, _ = draw_formula([("√", 14, root)], [roof], .32, {}, Random(8))
+        self.assertEqual(len(strokes), 1)
+        self.assertIn('stroke-linecap="round"', strokes[0])
+        self.assertIn(" Z", strokes[0])
+        svg = (
+            '<svg xmlns="http://www.w3.org/2000/svg" width="45" height="14" '
+            f'viewBox="-2 -4 45 14">{strokes[0]}</svg>'
+        )
+        binary = resvg_py.svg_to_bytes(svg_string=svg, width=250, height=78)
+        with Image.open(BytesIO(binary)) as image:
+            ink = np.uint8(np.asarray(image.getchannel("A")) >= 128)
+        self.assertEqual(cv2.connectedComponents(ink, connectivity=8)[0], 2)
+        self.assertGreater(np.count_nonzero(ink[:, 35:218].sum(axis=0) > 2), 160)
+
 
 
 if __name__ == "__main__":

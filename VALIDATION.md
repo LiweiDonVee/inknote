@@ -1,5 +1,10 @@
 # Public validation
 
+## 1.5.0rc3 matched formula check
+
+Fixed-seed matched formulas preserve their positions while long fraction and radical strokes taper. The local 400 DPI check used the upstream public NIST profile and a synthetic two-page worksheet with fractions, radicals, a negative exponent, small scripts and integral bounds. The CLI and local MCP produced matching page pixels for both `render` and `worksheet`. The formulas used matched ink. The flattened worksheet drew one lossless image per page, with the original plot and visible generated-practice label. See the [formula review procedure](skills/inknote/references/worksheet.md#check-handwritten-formulas).
+
+
 ## 1.5.0rc2 diagnostic check
 
 The synthetic fixture uses the same word shapes on both sides and narrows the generated gaps by 52 pixels in total. At 300 DPI, the expected gap difference is about -4.4 mm with a word-width difference near zero. The report selects `review_word_spacing`. [Diagnostic workflow](skills/inknote/references/diagnose.md)

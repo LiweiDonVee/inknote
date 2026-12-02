@@ -1,7 +1,8 @@
 """Draw math with the same pen width as the generated English."""
 
 from itertools import cycle
-from math import isfinite
+from math import isfinite, pi, sin
+from random import Random
 import re
 
 from .common import read_json, sha256
@@ -251,19 +252,82 @@ def draw_rule(box, peers, root, stroke_mm, jitter):
     end_y = center + direction * min(room, jitter.uniform(.22, .57))
     control_y = center + direction * min(room, jitter.uniform(.72, 1.20))
     start_x, end_x = box.x0 + half, box.x1 - half
-    if root is None:
-        prefix = f"M{start_x:.4f} {center:.4f}"
-    else:
-        left, bottom = root.x0 + half, root.y0 + half
-        dx, dy = start_x - left, center - bottom
-        prefix = (f"M{left:.4f} {center - .61*dy:.4f} "
-                  f"Q{left + .13*dx:.4f} {center - .60*dy:.4f} {left + .24*dx:.4f} {center - .53*dy:.4f} "
-                  f"Q{left + .34*dx:.4f} {center - .68*dy:.4f} {left + .46*dx:.4f} {bottom:.4f} "
-                  f"L{start_x:.4f} {center:.4f}")
+    prefix = rule_lead(root, start_x, center, half)
     d = f"{prefix} Q{(start_x+end_x)/2:.4f} {control_y:.4f} {end_x:.4f} {end_y:.4f}"
     envelope = Bbox.from_extents(box.x0, min(center, control_y, end_y) - half,
                                  box.x1, max(center, control_y, end_y) + half)
     return stroke_path(d, width), envelope
+
+
+def rule_lead(root, start_x, center, half):
+    if root is None:
+        return f"M{start_x:.4f} {center:.4f}"
+    left, bottom = root.x0 + half, root.y0 + half
+    dx, dy = start_x - left, center - bottom
+    return (f"M{left:.4f} {center - .61*dy:.4f} "
+            f"Q{left + .13*dx:.4f} {center - .60*dy:.4f} {left + .24*dx:.4f} {center - .53*dy:.4f} "
+            f"Q{left + .34*dx:.4f} {center - .68*dy:.4f} {left + .46*dx:.4f} {bottom:.4f} "
+            f"L{start_x:.4f} {center:.4f}")
+
+
+def tapered_rule(box, peers, root, stroke_mm, jitter, extent):
+    """Fit a tapered stroke inside the clear area and the existing formula extent."""
+    width = min(stroke_mm * POINTS_PER_MM * .91, box.height, box.width * .13)
+    half = width / 2
+    center = (box.y0 + box.y1) / 2
+    below, above = clearance(box, peers, axis=1, limit=min(1.65, .052 * box.width), guard=.39)
+    slack = (box.height - width) / 2
+    below = max(0, min(below + slack, center - half - extent.y0))
+    above = max(0, min(above + slack, extent.y1 - center - half))
+    direction = 1 if root is not None or above > below else -1
+    if root is None and abs(above - below) < .32:
+        direction = jitter.choice((-1, 1))
+    room = above if direction > 0 else below
+
+    t = [index / 32 for index in range(33)]
+    slope, bow = jitter.uniform(.62, 1.12), jitter.uniform(.44, .70)
+    ripple, phase = jitter.uniform(-.09, .09), jitter.uniform(0, pi)
+    offsets = [x * slope + sin(pi * x) * bow + sin(2 * pi * x) * ripple for x in t]
+    gain = direction * min(1., room / max(offsets))
+    centers = [center + gain * y for y in offsets]
+    widths = [.96 + .057 * sin(2 * pi * x + phase) - .23 * x**7 for x in t]
+    if root is None:
+        widths = [w - .15 * (1 - x)**7 for w, x in zip(widths, t)]
+    else:
+        widths[0] = 1.
+    radii = [half * max(.67, min(1., w)) for w in widths]
+    start, end = box.x0 + radii[0], box.x1 - radii[-1]
+    xs = [start + (end - start) * x for x in t]
+    upper = [y + r for y, r in zip(centers, radii)]
+    lower = [y - r for y, r in zip(centers, radii)]
+
+    outline = "M" + " L".join(f"{x:.4f} {y:.4f}" for x, y in zip(xs, upper))
+    outline += (f" Q{box.x1:.4f} {upper[-1]:.4f} {box.x1:.4f} {centers[-1]:.4f}"
+                f" Q{box.x1:.4f} {lower[-1]:.4f} {end:.4f} {lower[-1]:.4f}")
+    outline += "".join(f" L{x:.4f} {y:.4f}" for x, y in zip(xs[-2::-1], lower[-2::-1]))
+    outline += (f" Q{box.x0:.4f} {lower[0]:.4f} {box.x0:.4f} {centers[0]:.4f}"
+                f" Q{box.x0:.4f} {upper[0]:.4f} {start:.4f} {upper[0]:.4f} Z")
+    path = f'<path fill="{COLOR}" d="{outline}"/>'
+    if root is not None:
+        # The round end of the hook overlaps the full-width start of the roof.
+        path = stroke_path(rule_lead(root, start, center, half), width) + path
+    return path
+
+
+def copy_random(jitter):
+    variant = Random(0)
+    variant.setstate(jitter.getstate())
+    return variant
+
+
+def small_numeral_box(char, size, box, jitter):
+    if not (char in "0123456789" and size < 10.6 and box.height >= 2.4):
+        return box
+    from matplotlib.transforms import Bbox
+
+    variant = copy_random(jitter)
+    slack = min(.78, box.height * variant.uniform(.065, .153))
+    return Bbox.from_bounds(box.x0, box.y0 + variant.uniform(0, slack), box.width, box.height - slack)
 
 
 def draw_formula(slots, rules, stroke_mm, glyphs, jitter):
@@ -292,11 +356,20 @@ def draw_formula(slots, rules, stroke_mm, glyphs, jitter):
             enlarged[axis + 2] += after
             box = Bbox.from_extents(*enlarged)
             extents.append(box)
-        strokes.append(draw_glyph(char, box, size, stroke_mm, glyphs, jitter))
+        ink_box = small_numeral_box(char, size, box, jitter)
+        strokes.append(draw_glyph(char, ink_box, size, stroke_mm, glyphs, jitter))
+    tapered = []
     for index, rule in enumerate(rules):
         root = roots.get(index)
         peers = [other for other in boxes if other is not root]
+        if rule.width >= 4.25 * POINTS_PER_MM:
+            tapered.append((len(strokes), rule, peers, root, copy_random(jitter)))
         stroke, envelope = draw_rule(rule, peers, root, stroke_mm, jitter)
         strokes.append(stroke)
         extents.append(envelope)
+    if tapered:
+        # Keep the parser-to-render transform and neighboring marks fixed.
+        extent = Bbox.union(extents)
+        for index, rule, peers, root, variant in tapered:
+            strokes[index] = tapered_rule(rule, peers, root, stroke_mm, variant, extent)
     return strokes, extents
