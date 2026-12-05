@@ -4,10 +4,20 @@ import os
 from pathlib import Path
 import re
 import sys
+from typing import Literal
 
 
 ENGLISH = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,!?;:'\"-()"
 WORD = re.compile(r"[A-Za-z]+(?:['-][A-Za-z]+)*\Z")
+
+MathStyle = Literal["typeset", "handwritten", "matched"]
+DEFAULT_MATH_STYLE: MathStyle = "typeset"
+MATH_STYLE_HELP = (
+    "typeset uses conventional math glyphs. handwritten uses generic handwriting contours. "
+    "Choose matched to use the profile's measured pen geometry and optional reviewed math glyphs. "
+    "If a handwriting mode cannot draw a formula, it falls back to conventional typesetting "
+    "and records the reason in the manifest's math_fallback field."
+)
 
 
 def sha256(path):

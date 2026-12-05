@@ -5,8 +5,9 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from typing import get_args
 
-from .common import block_network, offline_env, read_json, sha256, write_json
+from .common import DEFAULT_MATH_STYLE, MATH_STYLE_HELP, MathStyle, block_network, offline_env, read_json, sha256, write_json
 from . import __version__
 from .ink_finish import INK_FINISHES
 from .runtime import defaults, doctor
@@ -177,8 +178,8 @@ def main():
         commands.choices[name].add_argument("--eruku-python", type=Path, default=default_eruku)
         commands.choices[name].add_argument("--cfg", type=float, default=1.0)
     for name in ("render", "worksheet"):
-        commands.choices[name].add_argument("--math-style", choices=["typeset", "handwritten", "matched"], default="typeset",
-                                            help="Choose conventional or handwriting-style math glyphs")
+        commands.choices[name].add_argument("--math-style", choices=get_args(MathStyle), default=DEFAULT_MATH_STYLE,
+                                            help=MATH_STYLE_HELP)
         commands.choices[name].add_argument("--math-glyphs", type=Path, help="Optional locally reviewed glyphs for matched math")
 
     args = parser.parse_args()

@@ -7,16 +7,15 @@ from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from .common import offline_env
+from .common import DEFAULT_MATH_STYLE, MATH_STYLE_HELP, MathStyle, offline_env
 from .runtime import defaults
 
 
 Device = Literal["cuda", "cpu"]
 AuthoringBackend = Literal["pengpt", "eruku"]
 RenderBackend = Literal["pengpt", "eruku", "font"]
-MathStyle = Literal["typeset", "handwritten", "matched"]
 
 
 class LocalTool:
@@ -71,6 +70,7 @@ class LocalTool:
 
 def make_server(tool):
     from mcp.server.fastmcp import FastMCP
+    from pydantic import Field
 
     # FastMCP reads .env relative to the current directory during initialization.
     caller = Path.cwd()
@@ -166,7 +166,8 @@ def make_server(tool):
     def inknote_render(profile: str, text_file: str, out: str, backend: RenderBackend = "pengpt", seed: int = 27,
                        dpi: int = 300, eruku_proof: str | None = None, font: str | None = None,
                        device: Device = "cuda", cfg: float = 1.0, keep_failures: bool = False,
-                       math_style: MathStyle = "typeset", math_glyphs: str | None = None) -> dict[str, Any]:
+                       math_style: Annotated[MathStyle, Field(description=MATH_STYLE_HELP)] = DEFAULT_MATH_STYLE,
+                       math_glyphs: str | None = None) -> dict[str, Any]:
         """Render local UTF-8 English and standalone $$...$$ math to labeled A4 PDF/PNG and PenGPT SVG."""
         opts = ["--eruku-proof", tool.read_path(eruku_proof)] if eruku_proof else []
         if font:
@@ -182,7 +183,8 @@ def make_server(tool):
 
     @server.tool()
     def inknote_worksheet(template: str, layout: str, profile: str, text_file: str, out: str,
-                         seed: int = 27, dpi: int = 300, math_style: MathStyle = "typeset",
+                         seed: int = 27, dpi: int = 300,
+                         math_style: Annotated[MathStyle, Field(description=MATH_STYLE_HELP)] = DEFAULT_MATH_STYLE,
                          math_glyphs: str | None = None,
                          ink_finish: Literal["clean", "scan", "scan-contrast"] = "clean",
                          rhythm: Literal["default", "natural"] = "default",
