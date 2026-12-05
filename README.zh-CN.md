@@ -1,31 +1,15 @@
 # Inknote
 
-Inknote 在本机分析已授权的非签名手写样本，拟合个人笔迹，并生成带可见标记的 A4 笔记。人可以直接使用 Windows CLI，agent 可以通过 stdio MCP 或随仓库提供的 Skill 调用。
+Inknote 在本机测量和拟合已授权的非签名笔迹，导出带标记的 A4 笔记和练习页。用 Windows CLI 直接操作，或使用本地 stdio MCP。
 
 ## 先跑公开样本
 
-准备 Windows x64、CPython 3.10（含 `py` 启动器）和 `uv`。在源码目录打开 PowerShell。
+准备 Windows x64、CPython 3.10（含 `py` 启动器）和 `uv`。按 [Windows 快速开始](README.md#try-it-on-windows) 运行，打开 `runs/demo/preview.pdf` 和页图。[验证示例](VALIDATION.md)
 
-```powershell
-& .\setup.ps1 -Mcp
-& .\inknote.cmd --json doctor
-& .\inknote.cmd --json public-check --backend pengpt --out 'runs/public-pen'
-& .\inknote.cmd --json render --profile 'runs/public-pen/profile.json' --text-file '.\examples\notes-with-math.txt' --math-style matched --seed 27 --out 'runs/demo'
-```
+## 用自己的笔迹
 
-安装阶段从上游取固定版本和哈希的模型文件。随后公开样本在本地拟合、出图。只使用现有 PenGPT profile 时可加 `-RenderOnly`。复用已有模型缓存时用 `-SkipModels -ModelCache <目录>`。可选的 Eruku 通过 `-Eruku` 安装。
+用 `audit` 和 `shortlist` 生成联系表。对照上下文确认裁片里的完整手写词，逐字填进 CSV 的 `transcription`，再将 `status` 标为 `approved`。核对裁片里没有题干或批改。扫描件、审阅和档案保存在本机。
 
-## 分析与拟合自己的样本
+按 [拟合命令](README.md#fit-your-own-writing) 运行。输入用 UTF-8，每条公式单独写成一行 `$$...$$`。从 [本地 MCP 配置](README.md#local-agent-interface) 的工具列表查参数，或在 CLI 上运行 `inknote.cmd <命令> --help`。
 
-1. 用 `audit` 生成脱离题干的候选裁片。用 `shortlist` 打开上下文联系表，确认是手写，填写单词的逐字转录并标记 `approved`。整份作业留出供真迹对比。失误的裁片可用 `annotate` 手工划框。
-2. 用 `measure` 读取已核对的小框，得到笔画宽度、字高字宽、字距、词距和行距。支持按题块分组。 [坐标格式和测量方法](skills/inknote/references/handwriting-geometry.md)
-3. 用 `fit` 和公开样本证明准备本地 profile，再调用 `render` 生成新文本。输出有 PNG、PDF 和矢量后端的 SVG。用 `worksheet` 把生成练习放进原页空白。
-4. 用 `evaluate` 测 OCR 内容错误，再把相同内容与留出真迹按同一分辨率对照，分别看字形、词距与行距。 [CLI 完整流程](skills/inknote/references/workflow.md)
-
-数学交给本地公式排版。使用 `--math-style matched` 时支持的符号走手写轮廓，传统排版回退有标记。个人扫描、审阅和 profile 保存在本机。
-
-## 给 agent 使用
-
-使用 [Inknote Skill](skills/inknote/SKILL.md)，或按 [MCP 配置示例](README.md#use-it-from-an-agent) 注册本地 `inknote-mcp.exe`。调用 `inknote_doctor` 检查运行环境，再按任务使用 `inknote_measure`、`inknote_fit`、`inknote_render` 等工具。回执提供可读的本机结果路径。
-
-源码采用 AGPL-3.0-only。随附字体和上游下载资产保留各自条款。 [许可证](LICENSE) · [第三方许可](THIRD_PARTY.md)
+源码采用 AGPL-3.0-only。随附字体和下载资产保留各自条款。 [许可证](LICENSE) · [第三方许可](THIRD_PARTY.md)

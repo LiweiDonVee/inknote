@@ -2,16 +2,25 @@
 
 ## 1.5.0rc3 matched formula check
 
-Fixed-seed matched formulas preserve their positions while long fraction and radical strokes taper. The local 400 DPI check used the upstream public NIST profile and a synthetic two-page worksheet with fractions, radicals, a negative exponent, small scripts and integral bounds. The CLI and local MCP produced matching page pixels for both `render` and `worksheet`. The formulas used matched ink. The flattened worksheet drew one lossless image per page, with the original plot and visible generated-practice label. See the [formula review procedure](skills/inknote/references/worksheet.md#check-handwritten-formulas).
+Fixed-seed matched formulas preserve their positions while long fraction and radical strokes taper. The local 400 DPI check used the upstream public NIST profile and a synthetic two-page worksheet with fractions, radicals, a negative exponent, small scripts and integral bounds. The CLI and local MCP produced matching page pixels for both `render` and `worksheet`. The formulas used matched ink. The flattened worksheet drew one lossless image per page, with the original plot and visible generated-practice label.
 
 
 ## 1.5.0rc2 diagnostic check
 
-The synthetic fixture uses the same word shapes on both sides and narrows the generated gaps by 52 pixels in total. At 300 DPI, the expected gap difference is about -4.4 mm with a word-width difference near zero. The report selects `review_word_spacing`. [Diagnostic workflow](skills/inknote/references/diagnose.md)
+The synthetic fixture uses the same word shapes on both sides and narrows the generated gaps by 52 pixels in total. At 300 DPI, the expected gap difference is about -4.4 mm with a word-width difference near zero. The report selects `review_word_spacing`.
 
 ~~~powershell
 & '.\.venv\Scripts\python.exe' -I -B '.\examples\make_diagnosis_demo.py' --out 'runs/diagnosis-demo'
 & '.\inknote.cmd' --json diagnose --run 'runs/diagnosis-demo/run' --profile 'runs/diagnosis-demo/profile.json' --reference 'runs/diagnosis-demo/reference.pdf' --review 'runs/diagnosis-demo/review.json' --out 'runs/diagnosis-result'
+~~~
+
+## Measure a synthetic page
+
+This check uses the core environment without any model files. The example creates both the PDF and the reviewed region JSON.
+
+~~~powershell
+& '.\.venv\Scripts\python.exe' -I -B '.\examples\make_geometry_demo.py' --out 'runs/geometry-demo'
+& '.\inknote.cmd' --json measure --pdf 'runs/geometry-demo/synthetic.pdf' --regions 'runs/geometry-demo/regions.json' --out 'runs/geometry-demo/measurements.json'
 ~~~
 
 ## 1.5.0rc1 Windows baseline
@@ -34,7 +43,7 @@ The run used seed 27, 20 English sentences and two paragraphs from `examples/ben
 | Eruku | 5.09% | 16 | 8 | 38 | 6.78 s | 211.84 s |
 | Kalam baseline | 4.51% | 3 | 1 | 51 | 0.003 s | 2.06 s |
 
-The three runs completed with zero failed cases. OCR measures text readability. To assess resemblance, use the visual comparison route on an authorized held-out writing sample. [Same-content protocol](skills/inknote/references/scan-evidence.md#compare-a-real-withheld-page)
+The three runs completed with zero failed cases. OCR measures text readability. To assess resemblance, use the visual comparison route on an authorized held-out writing sample.
 
 ## Reproduce the public comparison
 

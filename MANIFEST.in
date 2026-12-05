@@ -2,5 +2,5 @@ include .gitignore LICENSE THIRD_PARTY.md README.zh-CN.md VALIDATION.md
 include setup.ps1 inknote.cmd fetch_models.py range_fetch.py
 include requirements-*.lock
 recursive-include examples *.py *.txt
-recursive-include skills *.md *.yaml
+include tools/check_repo_contract.py
 recursive-include tests test_*.py
