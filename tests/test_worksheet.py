@@ -105,23 +105,52 @@ class WorksheetTests(unittest.TestCase):
     def test_image_only_uses_the_exact_png_and_displayed_page_extent(self):
         with TemporaryDirectory() as folder, pdf.open() as doc:
             target = Path(folder)
-            page = doc.new_page(width=252.42, height=283.77)
+            page = doc.new_page(width=252.42, height=363.77)
+            page.set_cropbox(pdf.Rect(12.5, 15, 232.35, 349.57))
+            crop = page.cropbox
             page.insert_text((24, 38), "Synthetic public prompt")
+            widget = pdf.Widget()
+            widget.field_type = pdf.PDF_WIDGET_TYPE_TEXT
+            widget.field_name = "synthetic-field"
+            widget.field_value = "Sample value"
+            widget.rect = pdf.Rect(32, 66, 115, 86)
+            page.add_widget(widget)
+            page.add_text_annot((135, 95), "Synthetic note")
             page.set_rotation(90)
             view = page.rect
-            save_worksheet(doc, {1: []}, {1: ((24, 135), pdf.Rect(20, 120, 250, 144))},
+            save_worksheet(doc, {1: ['<rect x="100" y="130" width="53" height="30" fill="green"/>']},
+                           {1: ((24, 200), pdf.Rect(20, 185, 320, 205))},
                            target, 180, pdf_mode="image-only")
             self.assertIn("GENERATED PRACTICE", doc[0].get_text())
+            self.assertEqual(doc[0].rotation, 90)
+            self.assertEqual(doc[0].cropbox, crop)
+            expected = pdf.Pixmap(target / "page-001.png")
+            self.assertEqual(expected.samples, doc[0].get_pixmap(dpi=180).samples)
             with pdf.open(target / "worksheet.pdf") as export:
                 page = export[0]
                 images = page.get_images(full=True)
                 self.assertEqual(page.rect, view)
+                self.assertEqual(page.rotation, 0)
                 self.assertEqual(len(images), 1)
-                self.assertFalse(page.get_text() or page.get_fonts() or page.get_drawings() or page.get_links())
-                self.assertEqual(len(page.get_image_info()), 1)
-                self.assertEqual(page.read_contents().split().count(b"Do"), 1)
-                self.assertEqual(pdf.Pixmap(export, images[0][0]).samples,
-                                 pdf.Pixmap(target / "page-001.png").samples)
+                self.assertEqual(page.get_bboxlog(), [("fill-image", tuple(view))])
+                self.assertFalse(page.get_fonts() or page.annot_xrefs())
+                self.assertEqual(export.xref_get_key(export.pdf_catalog(), "AcroForm")[0], "null")
+                self.assertEqual(pdf.Pixmap(export, images[0][0]).samples, expected.samples)
+                red, green, _ = page.get_pixmap().pixel(120, 145)
+                self.assertGreater(green, red + 60)
+
+    def test_image_only_rejects_an_image_that_does_not_fill_the_page(self):
+        insert_image = pdf.Page.insert_image
+
+        def insert_inset_image(page, rect, **options):
+            return insert_image(page, pdf.Rect(rect.x0 + 12, rect.y0, rect.x1, rect.y1), **options)
+
+        with TemporaryDirectory() as folder, pdf.open() as doc:
+            doc.new_page(width=240, height=280)
+            with patch.object(pdf.Page, "insert_image", insert_inset_image):
+                with self.assertRaisesRegex(ValueError, "single full-page image"):
+                    save_worksheet(doc, {1: []}, {1: ((20, 250), pdf.Rect(20, 240, 215, 260))},
+                                   Path(folder), 120, pdf_mode="image-only")
 
     def test_rotated_crop_keeps_print_and_view_coordinates(self):
         with TemporaryDirectory() as folder, pdf.open() as doc:

@@ -305,15 +305,24 @@ def save_image_pdf(document, stage, dpi):
     with pdf.open(stage / "worksheet.pdf") as proof:
         if len(proof) != len(document):
             raise ValueError("The raster PDF page count differs from its template")
+        if proof.xref_get_key(proof.pdf_catalog(), "AcroForm")[0] != "null":
+            raise ValueError("The raster PDF contains an interactive form")
         for number, (page, original) in enumerate(zip(proof, document), 1):
             images = page.get_images(full=True)
-            if (page.rect != original.rect or len(images) != 1 or len(page.get_image_info()) != 1
-                    or page.get_text() or page.get_fonts() or page.get_drawings()
-                    or page.get_links() or page.first_annot or page.first_widget):
+            # The drawing log counts each paint even if the same image resource is reused.
+            paints = page.get_bboxlog()
+            if (page.rect != original.rect or page.rotation or len(images) != 1 or len(paints) != 1
+                    or paints[0][0] != "fill-image" or page.get_fonts()
+                    or page.get_drawings(extended=True) or page.annot_xrefs()
+                    or not all(abs(edge - bound) <= .001 for edge, bound in zip(page.rect, paints[0][1]))):
                 raise ValueError(f"Page {number} did not export as a single full-page image")
-            embedded = pdf.Pixmap(proof, images[0][0])
+            xref, mask = images[0][:2]
+            if mask or proof.xref_get_key(xref, "Filter") not in {("null", "null"), ("name", "/FlateDecode")}:
+                raise ValueError(f"Page {number} does not use a lossless opaque image")
+            embedded = pdf.Pixmap(proof, xref)
             expected = pdf.Pixmap(stage / f"page-{number:03}.png")
-            if embedded.irect != expected.irect or embedded.samples_mv != expected.samples_mv:
+            if (embedded.irect != expected.irect or embedded.n != expected.n
+                    or embedded.alpha or embedded.samples_mv != expected.samples_mv):
                 raise ValueError(f"Page {number} does not match the lossless PNG")
 
 

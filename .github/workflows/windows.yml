@@ -1,0 +1,34 @@
+name: Windows checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.10.11'
+          architecture: x64
+
+      - name: Check tracked paths
+        run: python -I -B tools/check_repo_contract.py
+      - name: Install locked test dependencies
+        run: python -m pip install --no-deps -r requirements-core.win.lock -r requirements-mcp.win.lock
+      - name: Install Inknote
+        run: python -m pip install --no-deps .
+      - name: Check installed dependencies
+        run: python -m pip check
+      - name: Run unit tests
+        run: python -I -B -m unittest discover -s tests
+      - name: Compare CLI and MCP on a synthetic page
+        run: python -I -B examples/check_local_mcp.py --out (Join-Path $env:RUNNER_TEMP 'inknote-mcp-check')
