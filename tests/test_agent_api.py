@@ -18,13 +18,13 @@ ROOT = Path(__file__).resolve().parents[1]
 class AgentAPITests(unittest.TestCase):
     def test_doctor_json_when_launched_from_another_directory(self):
         with tempfile.TemporaryDirectory(prefix="inknote unrelated ") as folder:
-            cache = Path(folder) / "模型 Cache"
+            cache = Path(folder) / ".." / Path(folder).name / "模型 Cache"
             env = dict(os.environ, PYTHONPATH=str(ROOT), PYTHONUTF8="1")
             result = subprocess.run([sys.executable, "-m", "inknote", "--json", "doctor", "--cache", str(cache)],
                                     cwd=folder, env=env, encoding="utf-8", capture_output=True, check=True)
             response = json.loads(result.stdout)
             self.assertTrue(response["ok"])
-            self.assertEqual(response["result"]["cache"], str(cache))
+            self.assertEqual(response["result"]["cache"], str(cache.resolve()))
             self.assertFalse(response["result"]["pengpt_render_assets_present"])
 
     def test_math_style_cli_help(self):
